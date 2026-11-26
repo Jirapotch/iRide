@@ -45,9 +45,3 @@ jobs:
           path: |
             output/playwright
             test-results
-      - run: pnpm db:start
-      - run: pnpm db:reset
-      - run: pnpm db:test
-      - name: Stop local Supabase
-        if: always()
-        run: pnpm db:stop

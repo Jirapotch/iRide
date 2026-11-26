@@ -1,5 +1,5 @@
-import { GarageHub } from "@/features/hub/garage-hub";
+import { HomeHub } from "@/features/hub/home-hub";
 import { getRequestLocale } from "@/lib/request-locale";
 export default async function Home() {
-  return <GarageHub locale={await getRequestLocale()} />;
+  return <HomeHub locale={await getRequestLocale()} />;
 }

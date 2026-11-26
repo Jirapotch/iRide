@@ -8,7 +8,7 @@ export default async function GamesPage() {
     <main className="page-wrap">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">03 / A LITTLE DETOUR</p>
+          <p className="eyebrow">A LITTLE DETOUR</p>
           <h1>{th ? "พักสักนิด แล้วออกไปขับ" : "Less traffic. More play."}</h1>
           <p>
             {th

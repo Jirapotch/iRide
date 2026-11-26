@@ -9,7 +9,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
   webServer: {
-    command: "node --env-file-if-exists=.env.local scripts/web.mjs start",
+    command: "node scripts/web.mjs start",
     url: "http://127.0.0.1:" + webPort,
     reuseExistingServer: !process.env.CI,
     timeout: 60000,

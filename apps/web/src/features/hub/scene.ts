@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-export type Station = "garage" | "knowledge" | "games";
+const stationIds = ["knowledge", "games"] as const;
+export type Station = (typeof stationIds)[number];
 export function mountHub(
   host: HTMLElement,
   select: (station: Station) => void,
@@ -48,7 +49,6 @@ export function mountHub(
     dark = mat(0x202124, 0.2, 0.55),
     black = mat(0x111215, 0.1, 0.8),
     silver = mat(0xadb1b8, 0.85, 0.25),
-    glass = mat(0x263a46, 0.7, 0.18),
     light = mat(0xffdc95, 0, 0.2, 0xf5b64f),
     blue = mat(0x5e96bc, 0.4, 0.4);
   const boxGeo = new RoundedBoxGeometry(1, 1, 1, 3, 0.06);
@@ -92,44 +92,18 @@ export function mountHub(
     r: number,
     h: number,
   ) => mesh(p, new THREE.CylinderGeometry(r, r, h, 24), m, x, y, z);
-  const stations = {} as Record<Station, THREE.Group>;
-  for (const [index, name] of (
-    ["garage", "knowledge", "games"] as Station[]
-  ).entries()) {
-    const group = new THREE.Group();
-    group.position.set((index - 1) * 4.4, 0, index === 1 ? -0.5 : 0.3);
+  const stations = {
+    knowledge: new THREE.Group(),
+    games: new THREE.Group(),
+  };
+  for (const name of stationIds) {
+    const group = stations[name];
     scene.add(group);
-    stations[name] = group;
     box(group, dark, 0, 0.06, 0, 3.5, 0.18, 3.6);
     box(group, amber, 0, 0.16, 1.65, 2.9, 0.025, 0.045);
     for (const x of [-1.55, 1.55])
       box(group, silver, x, 0.18, 0, 0.02, 0.01, 3.1);
   }
-  const car = stations.garage;
-  box(car, amber, 0, 0.68, 0, 2.7, 0.45, 1.38);
-  box(car, amber, -0.3, 1.04, 0, 1.52, 0.53, 1.25);
-  box(car, glass, -0.27, 1.2, 0, 1.32, 0.36, 1.27);
-  box(car, amber, -0.3, 1.43, 0, 1.38, 0.08, 1.3);
-  box(car, amber, -0.95, 1.15, 0, 0.11, 0.45, 1.34);
-  box(car, amber, 0.1, 1.16, 0, 0.07, 0.46, 1.34);
-  box(car, dark, 1.37, 0.68, 0, 0.08, 0.22, 1.18);
-  box(car, silver, -1.36, 0.62, 0, 0.05, 0.14, 1.2);
-  for (const z of [-0.5, 0.5]) {
-    box(car, light, 1.38, 0.83, z, 0.03, 0.09, 0.25);
-    box(car, mat(0xc85343, 0, 0.4, 0xa32c20), -1.38, 0.78, z, 0.03, 0.1, 0.24);
-  }
-  for (const x of [-0.82, 0.85])
-    for (const z of [-0.73, 0.73]) {
-      const wheel = cylinder(car, black, x, 0.53, z, 0.36, 0.18);
-      wheel.rotation.x = Math.PI / 2;
-      const rim = cylinder(car, silver, x, 0.53, z * 1.12, 0.23, 0.035);
-      rim.rotation.x = Math.PI / 2;
-      for (let i = 0; i < 5; i++) {
-        const spoke = box(car, silver, x, 0.53, z * 1.15, 0.04, 0.38, 0.025);
-        spoke.rotation.z = (i * Math.PI) / 5;
-      }
-    }
-  for (const z of [-0.8, 0.8]) box(car, dark, 0.15, 1.1, z, 0.2, 0.1, 0.12);
   const engine = stations.knowledge;
   box(engine, dark, 0, 0.52, 0, 2.0, 0.66, 1.2);
   box(engine, silver, 0, 0.82, 0, 2.1, 0.13, 1.3);
@@ -199,12 +173,11 @@ export function mountHub(
   const rim = new THREE.DirectionalLight(0x6c8dac, 2.6);
   rim.position.set(-6, 5, -5);
   scene.add(rim);
-  for (const group of Object.values(stations))
-    group.traverse((o) => {
-      o.userData.station = (Object.keys(stations) as Station[]).find(
-        (s) => stations[s] === group,
-      );
+  for (const station of stationIds) {
+    stations[station].traverse((object) => {
+      object.userData.station = station;
     });
+  }
   const ray = new THREE.Raycaster(),
     pointer = new THREE.Vector2();
   let hovered: Station | null = null,
@@ -263,16 +236,28 @@ export function mountHub(
     cancelAnimationFrame(frame);
     if (!document.hidden) frame = requestAnimationFrame(loop);
   }
+  const viewDirection = new THREE.Vector3();
+  const viewRight = new THREE.Vector3();
   function resize() {
     const w = host.clientWidth,
       h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h);
     camera.aspect = w / h;
-    const distance = Math.max(12, 26 / camera.aspect);
+    const distance = Math.max(10, 15 / camera.aspect);
     camera.position.set(distance * 0.5, distance * 0.56, distance);
-    camera.fov = 34;
     camera.updateProjectionMatrix();
+
+    viewDirection.subVectors(controls.target, camera.position);
+    viewRight.crossVectors(viewDirection, camera.up).normalize();
+    const frustumHalfWidth =
+      viewDirection.length() *
+      Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) *
+      camera.aspect;
+    // The cards center about a quarter of the way in from each side.
+    const stationOffset = frustumHalfWidth * 0.46;
+    stations.knowledge.position.copy(viewRight).multiplyScalar(-stationOffset);
+    stations.games.position.copy(viewRight).multiplyScalar(stationOffset);
     draw();
     restart();
   }

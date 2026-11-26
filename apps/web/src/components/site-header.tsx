@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Button, Segmented } from "antd";
-import { Car, Cube, GameController, ArrowUpRight } from "@phosphor-icons/react";
+import { Cube, GameController, ArrowUpRight } from "@phosphor-icons/react";
 import type { Locale } from "@/lib/locale";
 export function SiteHeader({ locale }: { locale: Locale }) {
   const path = usePathname(),
@@ -20,7 +20,6 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       </Link>
       <nav aria-label={locale === "th" ? "หมวดหลัก" : "Main navigation"}>
         {[
-          { href: "/garage", label: "Garage", icon: <Car size={18} /> },
           { href: "/knowledge", label: "Knowledge", icon: <Cube size={18} /> },
           {
             href: "/games",

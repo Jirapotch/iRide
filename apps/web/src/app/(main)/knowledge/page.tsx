@@ -8,7 +8,7 @@ export default async function KnowledgePage() {
     <main className="page-wrap">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">02 / UNDER THE HOOD</p>
+          <p className="eyebrow">UNDER THE HOOD</p>
           <h1>
             {th ? "รู้จักสิ่งที่ขับเคลื่อนคุณ" : "Explore what drives you."}
           </h1>
