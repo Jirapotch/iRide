@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
-  images: { unoptimized: true },
+  images: { unoptimized: true, localPatterns: [] },
   async redirects() {
     return [
       { source: "/learning", destination: "/knowledge", permanent: true },

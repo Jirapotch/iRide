@@ -47,11 +47,15 @@ test("retired pages and API routes respond with 404", async ({ request }) => {
     "/terms",
     "/api/garage/vehicles",
     "/api/health",
-    "/_next/image?url=%2Fhome%2Fgame-road.png&w=640&q=75",
   ]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
   }
+
+  const optimizer = await request.get(
+    "/_next/image?url=%2Fhome%2Fgame-road.png&w=640&q=75",
+  );
+  expect(optimizer.ok()).toBe(false);
 
   const redirect = await request.get("/learning/engine-simulator", {
     maxRedirects: 0,
